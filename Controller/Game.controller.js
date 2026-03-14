@@ -5,6 +5,9 @@ import Question from "../Model/Question.js";
 import mongoose from "mongoose";
 
 
+//startGame, allotNewRandomQuestionFromLevel, updateTeamScore,  moveTeamInLeaderboard,getLevelWiseLeaderboard,
+// resetGame,fetchGameStatus ,finishGame, 
+
 const createGameDetails = async (req, res) => {
     try{
         const gameDetails = await GameDetails.create({

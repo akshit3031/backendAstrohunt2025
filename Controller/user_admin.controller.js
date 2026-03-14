@@ -5,6 +5,20 @@ import twilio from "twilio";
 import crypto from "crypto";
 import { sendEmail } from "../utils/emailService.js";
 
+
+//Twilio is a cloud communication service.
+
+// It allows you to:
+// Send SMS
+// Send OTP
+// Make phone calls
+// Send WhatsApp messages
+
+//login,logout,initiateRegister,verifyAndRegister,showTempDataStorage,
+
+// registration is a two step process:
+// 1. initiateRegister: user submits registration details, server generates OTP, stores user data temporarily, and sends OTP via email.
+// 2. verifyAndRegister: user submits email and OTP, server verifies OTP, creates user account, generates auth token, and returns user info with token.
 const expiresPlayerString = "100h";
 const expiresAdminString = "1000h";
 const expiresTeamLeaderString = "100h";
@@ -231,5 +245,5 @@ export {
   initiateRegister,
   verifyAndRegister,
   showTempDataStorage,
-  // ... other exports
+  
 };
