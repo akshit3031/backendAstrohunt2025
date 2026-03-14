@@ -1,3 +1,6 @@
+//it connects express bckend to MongoDb using mongosse 
+//and connect function standard for connecting to the database and handling connection success or failure.
+
 import mongoose from "mongoose";
 import dotenv from "dotenv";
 

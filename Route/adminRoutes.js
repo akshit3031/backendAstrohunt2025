@@ -1,7 +1,7 @@
 import express from "express";
 import multer from "multer";
 import { auth, protectedAdminRoutes } from "../Middleware/Token.middleware.js";
-import { addQuestion, addLevel, upTeamLevel,modifyQuestion, deleteQuestion, getAllLevels, getAllQuestionsByLevel, deleteLevel, releaseHintsByQuestionId, fetchLevelTeamStatus, fetchLevelStats, fetchLevelQuestionStats, blockTeam, unblockTeam, fetchAllTeams } from "../Controller/admin.controller.js";
+import { addQuestion, addLevel, upTeamLevel,modifyQuestion, deleteQuestion, getAllLevels, getAllQuestionsByLevel, deleteLevel, releaseHintsByQuestionId, fetchLevelTeamStatus, fetchLevelStats, fetchLevelQuestionStats, blockTeam, unblockTeam, fetchAllTeams,getStuckTeams } from "../Controller/admin.controller.js";
 import { upload } from "../config/multer.js";
 import { startGame, resetGame, finishGame, fetchGameStatus, getLevelWiseLeaderboard } from "../Controller/Game.controller.js";
 const router = express.Router();
@@ -52,5 +52,10 @@ router.get('/level-stats', fetchLevelStats);
 router.get('/level/:levelId/questions', fetchLevelQuestionStats);
 router.get("/fetchAllTeams", auth, protectedAdminRoutes, fetchAllTeams);
 router.get("/getLevelWiseLeaderboard", auth, protectedAdminRoutes, getLevelWiseLeaderboard);
-
+router.get(
+  "/teams-stuck",
+  auth,
+  protectedAdminRoutes,
+  getStuckTeams
+);
 export default router;

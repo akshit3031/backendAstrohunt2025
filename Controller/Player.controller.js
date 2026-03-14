@@ -10,6 +10,10 @@ import crypto from "crypto";
 const maxNumberOfTeamMembers = 3;
 
 
+//createTeam, leaveTeam,getTeamCodeToTeamLeader, joinTeam, getCurrentQuestion, submitQuestionCode, getPlayerLeaderBoard,
+// getTeamDetails, fetchGameDetails, fetchLeaderBoard,forgotPasswordIntitation,
+//   setNewPassword
+
 //Create Team
 const createTeam = async (req, res) => {
     try{
@@ -336,7 +340,7 @@ const forgotPasswordIntitation = async (req, res) => {
       }, 10 * 60 * 1000);
   
       await sendEmail(email, otp, "Your OTP for forgot password");
-  
+  //for production
       res.cookie("forgotPasswordToken", forgotPasswordToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
@@ -345,6 +349,14 @@ const forgotPasswordIntitation = async (req, res) => {
         path: "/", // Accessible everywhere
       });
   
+//for local
+//       res.cookie("forgotPasswordToken", forgotPasswordToken, {
+//   httpOnly: true,
+//   secure: false,
+//   sameSite: "lax",
+//   maxAge: 10 * 60 * 1000,
+// });
+
     //   console.log("COOKIES ARE SET: ", res.cookie.forgotPasswordToken);
   
       return res

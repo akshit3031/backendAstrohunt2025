@@ -5,6 +5,11 @@ import GameDetails from "../Model/GameDetails.js";
 import Team from "../Model/Team.js";
 import { allotNewRandomQuestionFromLevel, moveTeamInLeaderboard } from "./Game.controller.js";
 
+
+//tasks: addlevel, add question, modify question, delete question, get all levels, 
+// get all questions within a level, delete a level, get question with hints by question id, fetch level team status,
+//  release hints by question id and hint id, fetch level stats for admin dashboard, block a team, unblock a team, up team level
+
 // add level
 const addLevel = async (req, res) => {
   try {
@@ -29,7 +34,7 @@ const addLevel = async (req, res) => {
 // add question
 const addQuestion = async (req, res) => {
   console.log("ADD QUESTION REQUEST RECEIVED FROM: ", req.user.email);
-  let imageData = {}; // ✅ Moved this outside to ensure it's available for error handling
+  let imageData = {}; // Moved this outside to ensure it's available for error handling
 
   try {
     const { levelNum, title, description, correctCode } = req.body;
@@ -47,7 +52,7 @@ const addQuestion = async (req, res) => {
       return res.status(404).json({ message: "Level not found" });
     }
 
-    // ✅ Upload image from memory buffer (Fix for Vercel)
+    //  Upload image from memory buffer (Fix for Vercel)
     if (req.file) {
       try {
         const result = await new Promise((resolve, reject) => {
@@ -61,7 +66,7 @@ const addQuestion = async (req, res) => {
               if (error) reject(error);
               else resolve(result);
             }
-          ).end(req.file.buffer); // ✅ Uploading directly from memory
+          ).end(req.file.buffer); //  Uploading directly from memory
         });
 
         imageData = {
@@ -301,7 +306,7 @@ const deleteLevel = async (req, res) => {
   }
 };
 
-
+//get question with hints by question id
 const getQuestionWithHints = async (req, res) => {
   try{
     const {questionId} = req.params;
@@ -316,7 +321,7 @@ const getQuestionWithHints = async (req, res) => {
   }
 }
 
-
+//fetch level team status
 const fetchLevelTeamStatus = async (req, res) => {
   try{
 
@@ -355,7 +360,7 @@ const fetchLevelTeamStatus = async (req, res) => {
     return res.status(500).json({message: "Failed to fetch level team status", error: error.message, success: false});
   }
 }
-
+//release hints by question id and hint id
 
 const releaseHintsByQuestionId = async (req, res) => {
   try{
@@ -383,7 +388,7 @@ const releaseHintsByQuestionId = async (req, res) => {
     return res.status(500).json({message: "Failed to release hints", error: error.message, success: false});
   }
 }
-
+//fetch level stats for admin dashboard
 const fetchLevelStats = async (req, res) => {
   try {
     const gameDetails = await GameDetails.findOne({});
@@ -453,7 +458,7 @@ const fetchLevelStats = async (req, res) => {
     });
   }
 };
-
+//fetch question stats for a level for admin dashboard
 const fetchLevelQuestionStats = async (req, res) => {
   try {
     const { levelId } = req.params;
@@ -503,7 +508,7 @@ const fetchLevelQuestionStats = async (req, res) => {
   }
 };
 
-
+//block a team
 const blockTeam = async (req, res) => {
   try{
     const {teamId} = req.params;
@@ -520,7 +525,7 @@ const blockTeam = async (req, res) => {
     return res.status(500).json({message: "Failed to block team", error: error.message, success: false});
   }
 }
-
+//unblock a team
 const unblockTeam = async (req, res) => {
   try{
     const {teamId} = req.params;
@@ -536,7 +541,7 @@ const unblockTeam = async (req, res) => {
     return res.status(500).json({message: "Failed to unblock team", error: error.message, success: false});
   }
 }
-
+//up team level
 const upTeamLevel = async (req, res) => {
   try{
     const {teamId} = req.params;
@@ -616,5 +621,45 @@ const fetchAllTeams = async (req, res) => {
   }
 }
 
+ const getStuckTeams = async (req, res) => {
+  try {
 
-export { addLevel, addQuestion,upTeamLevel ,modifyQuestion, deleteQuestion, getAllLevels, getAllQuestionsByLevel, deleteLevel, releaseHintsByQuestionId, fetchLevelTeamStatus, fetchLevelStats, fetchLevelQuestionStats, blockTeam, unblockTeam, fetchAllTeams };
+    const thresholdMinutes = 0.1;
+
+    const teams = await Team.find({ status: "active" })
+      .populate("currentLevel", "level")
+      .select("teamName currentLevel levelStartedAt");
+
+    const stuckTeams = teams.filter(team => {
+      if (!team.levelStartedAt) return false;
+
+      const timeSpent =
+        (Date.now() - new Date(team.levelStartedAt)) / (1000 * 60);
+
+      return timeSpent > thresholdMinutes;
+    });
+
+    const result = stuckTeams.map(team => ({
+      teamName: team.teamName,
+      level: team.currentLevel?.level,
+      minutesStuck:
+        Math.floor(
+          (Date.now() - new Date(team.levelStartedAt)) / (1000 * 60)
+        )
+    }));
+
+    return res.status(200).json({
+      success: true,
+      stuckTeams: result
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Error fetching stuck teams",
+      error: error.message
+    });
+  }
+};
+
+export { addLevel, addQuestion, upTeamLevel, modifyQuestion, deleteQuestion, getAllLevels, getAllQuestionsByLevel, deleteLevel, releaseHintsByQuestionId, fetchLevelTeamStatus, fetchLevelStats, fetchLevelQuestionStats, blockTeam, unblockTeam, fetchAllTeams, getStuckTeams };
